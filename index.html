@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111313" />
+    <meta name="description" content="Arkadaşlarınla aynı restoranda çalış, pizzanı hazırla ve mahalleye teslim et." />
+    <title>Hamurhane — Birlikte pişir, birlikte kazan</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="world" aria-label="Üç boyutlu pizza restoranı"></canvas>
+      <section id="lobby" class="lobby">
+        <div class="lobby-card">
+          <div class="brand-mark"><span>✳</span> HAMURHANE <small>MAHALLE PİZZACISI</small></div>
+          <div class="eyebrow">ARKADAŞLARINLA AYNI MUTFAKTA</div>
+          <h1>Birlikte<br /><em>pişir,</em> birlikte kazan.</h1>
+          <p class="intro">Hamuru aç, fırını takip et, siparişleri mahalleye yetiştir. Bu restoranı ekipçe ayakta tut.</p>
+          <label class="field-label" for="player-name">OYUNCU ADI</label>
+          <input id="player-name" maxlength="18" autocomplete="nickname" value="Şef" />
+          <button id="host-button" class="button button-primary">✦ &nbsp; Restoranı Aç</button>
+          <button id="discover-button" class="button button-quiet"><span class="radar-dot"></span> LAN Sunucularını Bul</button>
+          <div id="server-list" class="server-list" aria-live="polite"></div>
+          <div class="manual-join">
+            <label class="field-label" for="server-address">SUNUCU ADRESİ</label>
+            <div class="address-row"><input id="server-address" placeholder="192.168.1.20:3000" /><button id="manual-join" class="button button-small">Katıl</button></div>
+          </div>
+          <p id="lobby-message" class="lobby-message">Aynı kablosuz veya kablolu ağa bağlı arkadaşlarınla oyna.</p>
+          <div class="lobby-foot"><span>◉ &nbsp; YEREL AĞ OYUNU</span><span>EN İYİ DENEYİM: BİLGİSAYAR</span></div>
+        </div>
+      </section>
+      <main id="game-ui" class="game-ui hidden">
+        <header class="topbar">
+          <div class="game-brand"><span class="brand-icon">✳</span><div>HAMURHANE<small>MAHALLE PİZZACISI</small></div></div>
+          <div class="restaurant-status"><span class="live-pip"></span><span id="server-name">MAHALLE RESTORANI</span><span class="status-divider"></span><span id="player-count">1 OYUNCU</span><span class="status-divider"></span><span id="day-phase">SABAH</span></div>
+          <button id="leave-button" class="leave-button" title="Lobiye dön">Çıkış ↗</button>
+        </header>
+        <aside class="left-panel">
+          <div class="panel-heading"><span>✦</span> BUGÜNÜN AKIŞI <span class="order-count" id="order-count">0</span></div>
+          <div id="order-list" class="order-list"><div class="empty-note">İlk siparişi bekliyoruz…</div></div>
+          <div class="rating-card"><span>RESTORAN PUANI</span><strong id="restaurant-rating">★ 4,8</strong></div>
+          <div class="inventory-card"><div class="panel-heading">MUTFAK STOKLARI</div><div id="inventory-list"></div></div>
+        </aside>
+        <aside class="right-panel">
+          <div class="role-card"><div class="role-kicker">ŞU ANKİ GÖREVİN</div><div class="role-name" id="role-name">Kasiyer</div><div class="role-subtitle" id="role-subtitle">Mahallenin ilk siparişini al</div><button id="role-button" class="role-switch">ROLÜ DEĞİŞTİR <span>[TAB]</span></button></div>
+          <div class="money-card"><div><small>RESTORAN KASASI</small><strong id="restaurant-money">₺0</strong></div><div><small>KİŞİSEL MAAŞIN</small><strong id="player-money">₺0</strong></div></div>
+          <div class="payday-card"><span>SONRAKİ MAAŞ GÜNÜ</span><strong id="payday-countdown">03:30</strong></div>
+          <div id="manager-card" class="manager-card hidden"><div class="panel-heading">YÖNETİM PANELİ <span id="management-toggle-hint">[M]</span></div><div class="manager-actions"><button id="rush-button" class="button button-primary">Yoğun Saat Kampanyası</button><button id="employee-button" class="manager-action">Ayın Çalışanını Seç</button><button id="supply-button" class="manager-action">Acil Tedarik Sevkiyatı · ₺60</button></div><div id="team-summary" class="team-summary"></div><label class="sr-only" for="employee-select">Ayın çalışanı seç</label><select id="employee-select"></select></div>
+        </aside>
+        <div id="gps-card" class="gps-card hidden"><div class="gps-heading"><span class="gps-dot"></span> TESLİMAT PUSULASI</div><div id="gps-direction" class="gps-direction">↑</div><div id="gps-address">ADRES BEKLENİYOR</div><small id="gps-distance">SİPARİŞ ALINCA YOLA ÇIK</small></div>
+        <div id="fire-alert" class="fire-alert hidden"><span>▲</span><div><strong>YANGIN!</strong><small>Yangın söndürücüyü al · Sol tıkla köpük sık</small></div></div>
+        <div class="crosshair"><i></i><i></i></div>
+        <div class="interaction-hint" id="interaction-hint">W A S D &nbsp; HAREKET <span>•</span> SAHNEYE TIKLA &nbsp; BAKIŞ</div>
+        <div class="action-hint" id="action-hint"><kbd>E</kbd><span>İstasyonla etkileş</span></div>
+        <div id="money-pop" class="money-pop"></div>
+        <button id="chat-toggle" class="chat-toggle" title="Sohbeti aç">SOHBET <kbd>ENTER</kbd></button>
+        <section id="chat-panel" class="chat-panel hidden" aria-label="Yerel ağ sohbeti">
+          <header><strong>EKİP SOHBETİ</strong><button id="chat-close" aria-label="Sohbeti kapat">×</button></header>
+          <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+          <div class="callout-row"><button data-callout="Hamur Bitti!">Hamur Bitti!</button><button data-callout="Fırın Yanıyor!">Fırın Yanıyor!</button><button data-callout="Sipariş Hazır!">Sipariş Hazır!</button><button data-callout="Kurye Lazım!">Kurye Lazım!</button></div>
+          <form id="chat-form"><input id="chat-input" maxlength="180" autocomplete="off" placeholder="Ekibe bir mesaj yaz…" /><button type="submit">Gönder</button></form>
+        </section>
+        <div id="payday-banner" class="payday-banner hidden"><div>✦ &nbsp; MAAŞ GÜNÜ &nbsp; ✦</div><p id="payday-message">Emeğinize sağlık, ekip!</p></div>
+        <div id="toast" class="toast"></div>
+        <div class="bottom-status"><span id="held-item">ELİN BOŞ</span><span>W A S D <b>HAREKET</b></span><span>FARE <b>BAKIŞ</b></span><span>E <b>ETKİLEŞ</b></span><span>TAB <b>ROL DEĞİŞTİR</b></span></div>
+      </main>
+      <div id="role-modal" class="role-modal hidden"><div class="role-modal-card"><button id="close-roles" class="modal-close">×</button><div class="eyebrow">EKİPTEKİ YERİN</div><h2>Bugün ne yapacaksın?</h2><p>İstediğin an görev değiştir; ekip işi, birlikte güzel.</p><div id="role-options" class="role-options"></div></div></div>
+    </div>
+    <script type="module" src="/client/src/main.js"></script>
+  </body>
+</html>
